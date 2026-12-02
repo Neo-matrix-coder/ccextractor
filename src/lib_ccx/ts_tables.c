@@ -676,6 +676,15 @@ int parse_PAT(struct ccx_demuxer *ctx)
 	last_section_number = payload_start[7];
 
 	unsigned section_length = (((payload_start[1] & 0x0F) << 8) | payload_start[2]);
+
+	// 9 is the smallest legal PAT section: 5 remaining header bytes plus the
+	// 4-byte CRC. Anything shorter makes programm_data below underflow, and the
+	// "programm_data + 4" addition wraps so the length check never rejects it.
+	if (section_length < 9)
+	{
+		return 0;
+	}
+
 	payload_length = ctx->PID_buffers[0]->buffer_length - 8;
 	unsigned programm_data = section_length - 5 - 4; // prev. bytes and CRC
 
